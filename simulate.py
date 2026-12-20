@@ -17,13 +17,13 @@ SEED = 2026
 Z_95 = 1.959963984540054
 
 
-def generate_users(rng, repetitions):
+def generate_users(rng, repetitions, users_per_arm=USERS_PER_ARM, correlation=CORRELATION):
     """IID users in two equally sized randomized arms, before treatment."""
-    shape = (repetitions, 2, USERS_PER_ARM)
+    shape = (repetitions, 2, users_per_arm)
     pre = rng.standard_normal(shape)
     noise = rng.standard_normal(shape)
     outcome = BASELINE_MEAN + OUTCOME_SD * (
-        CORRELATION * pre + np.sqrt(1 - CORRELATION**2) * noise
+        correlation * pre + np.sqrt(1 - correlation**2) * noise
     )
     return pre, outcome
 
@@ -42,14 +42,15 @@ def estimate(pre, outcome):
     sxy = (x * y).sum(axis=(1, 2))
     theta = sxy / sxx
     rss = (y * y).sum(axis=(1, 2))
-    n = 2 * USERS_PER_ARM
+    users_per_arm = pre.shape[2]
+    n = 2 * users_per_arm
 
-    ab_se = np.sqrt((rss / (n - 2)) * (2 / USERS_PER_ARM))
+    ab_se = np.sqrt((rss / (n - 2)) * (2 / users_per_arm))
     cuped_effect = ab_effect - theta * pre_diff
     cuped_rss = ((y - theta[:, None, None] * x) ** 2).sum(axis=(1, 2))
     # ANCOVA standard error accounts for finite-sample covariate imbalance.
     cuped_se = np.sqrt((cuped_rss / (n - 3)) * (
-        2 / USERS_PER_ARM + pre_diff**2 / sxx
+        2 / users_per_arm + pre_diff**2 / sxx
     ))
     return (ab_effect, ab_se), (cuped_effect, cuped_se)
 
