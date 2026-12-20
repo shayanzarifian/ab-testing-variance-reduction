@@ -60,9 +60,9 @@ def write_csv(name, header, rows):
         writer.writerows(rows)
 
 
-def plot(grid, sizes):
-    figure = Figure(figsize=(10, 4.5), facecolor="white", layout="constrained")
-    power_ax, size_ax = figure.subplots(1, 2)
+def plot(grid, sizes, *, mobile=False):
+    figure = Figure(figsize=(3.65, 7.8) if mobile else (10, 4.5), facecolor="white", layout="constrained")
+    power_ax, size_ax = figure.subplots(2, 1) if mobile else figure.subplots(1, 2)
     for method, color in zip(METHODS, COLORS):
         for correlation, style in [(0.0, ":"), (0.7, "--"), (0.9, "-")]:
             points = [row for row in grid if row[0] == correlation and row[2] == method]
@@ -75,7 +75,11 @@ def plot(grid, sizes):
     power_ax.set_xlabel("Users per arm")
     power_ax.set_ylabel("Simulated statistical power")
     power_ax.set_title("Power for a 2% relative lift", fontweight="bold")
-    power_ax.legend(fontsize=7, frameon=False, ncol=2, loc="lower right")
+    if mobile:
+        power_ax.legend(fontsize=8, frameon=False, ncol=2, loc="upper center",
+                        bbox_to_anchor=(0.5, -0.19), columnspacing=0.8, handlelength=1.5)
+    else:
+        power_ax.legend(fontsize=7, frameon=False, ncol=2, loc="lower right")
 
     correlations = [row[0] for row in sizes]
     for i, (method, color) in enumerate(zip(METHODS, COLORS), start=1):
@@ -85,7 +89,7 @@ def plot(grid, sizes):
         if correlation > 0:
             size_ax.annotate(f"{saving:.0%} fewer", (correlation, cuped_n),
                              xytext=(-3, -13), textcoords="offset points",
-                             ha="right", fontsize=8, color=COLORS[1])
+                             ha="right", fontsize=9 if mobile else 8, color=COLORS[1])
     size_ax.set_ylim(0, max(row[1] for row in sizes) * 1.13)
     size_ax.set_xticks(correlations)
     size_ax.set_xlabel("Pre/post population correlation (ρ)")
@@ -96,7 +100,8 @@ def plot(grid, sizes):
         axis.spines[["top", "right"]].set_visible(False)
         axis.set_axisbelow(True)
         axis.grid(axis="y", color="#e2e8f0")
-    path = ROOT / "figures" / "cuped-power-and-sample-size.png"
+    filename = "cuped-mobile.png" if mobile else "cuped-power-and-sample-size.png"
+    path = ROOT / "figures" / filename
     path.parent.mkdir(exist_ok=True)
     figure.savefig(path, dpi=180)
 
@@ -126,6 +131,7 @@ def main():
               [(rho, ab_n, cuped_n, f"{saving:.6f}", f"{ab_power:.6f}", f"{cuped_power:.6f}")
                for rho, ab_n, cuped_n, saving, ab_power, cuped_power in sizes])
     plot(grid, sizes)
+    plot(grid, sizes, mobile=True)
     for row in sizes:
         print(f"rho={row[0]:.1f}: {row[1]:,} → {row[2]:,} per arm, {row[3]:.1%} fewer; "
               f"simulated power {row[4]:.1%} / {row[5]:.1%}")

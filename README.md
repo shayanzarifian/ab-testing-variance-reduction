@@ -4,14 +4,20 @@ How many users can a product team save by using pre-experiment behavior to impro
 
 We compare a standard difference in means with a CUPED covariate adjustment in randomized experiments with a known treatment effect. At 5,000 users per arm and a pre/post correlation of 0.7, CUPED increases simulated power from **51.1% to 80.9%** for a 2% relative lift. At the same correlation, the normal-approximation design requires **49% fewer users** for 80% power.
 
-![CUPED statistical power across sample sizes and planned sample size reduction across pre/post correlations.](figures/cuped-power-and-sample-size.png)
+<picture>
+  <source media="(max-width: 767px)" srcset="figures/cuped-mobile.png">
+  <img src="figures/cuped-power-and-sample-size.png" alt="CUPED power by sample size and planned users per arm by pre/post correlation.">
+</picture>
 
 ## Simulation design
 
 For each independent user, generate a standardized pre-experiment score X and an in-experiment engagement outcome Y.
 
 $$
-X_i,\epsilon_i \overset{\mathrm{iid}}{\sim} N(0,1),\qquad
+X_i,\epsilon_i \overset{\mathrm{iid}}{\sim} N(0,1).
+$$
+
+$$
 Y_i = 20 + \tau D_i + 10\left(\rho X_i + \sqrt{1-\rho^2}\epsilon_i\right).
 $$
 
@@ -97,7 +103,7 @@ The project uses synthetic data and fixed seeds. The scripts regenerate:
 - `results/comparison.csv` — first scenario estimates, bias, variance, power, coverage, and false-positive rates.
 - `results/power_grid.csv` — rejection rates by method, correlation, and sample size.
 - `results/sample_size.csv` — planned sample sizes and simulated validation power.
-- `figures/cuped-power-and-sample-size.png` — portfolio figure.
+- `figures/cuped-power-and-sample-size.png` and `figures/cuped-mobile.png` — desktop and mobile charts.
 - `data/example_experiment.csv` — a generated 10,000-user example, excluded from Git.
 
 ## Reference
