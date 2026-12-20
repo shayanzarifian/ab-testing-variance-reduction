@@ -15,7 +15,7 @@ X_i,\epsilon_i \overset{\mathrm{iid}}{\sim} N(0,1),\qquad
 Y_i = 20 + \tau D_i + 10\left(\rho X_i + \sqrt{1-\rho^2}\epsilon_i\right).
 $$
 
-The experiment assigns users equally to control and treatment, with D equal to one in the treatment arm. The population outcome standard deviation is 10. The untreated pre/post correlation is ρ. The true additive effect τ is either zero (A/A) or 0.4 (a 2% lift over the baseline mean of 20).
+The experiment assigns users equally to control and treatment, with D equal to one in the treatment arm. Within each arm, the population outcome standard deviation is 10. The untreated pre/post correlation is ρ. The true additive effect τ is either zero (A/A) or 0.4 (a 2% lift over the baseline mean of 20).
 
 Each scenario uses 3,000 independent randomized trials. The estimators share the same users within each trial. A constant additive effect shifts the treatment-control estimate by τ and leaves its estimated standard error unchanged, so the null and alternative can share the simulated outcomes.
 
@@ -32,7 +32,7 @@ $$
 (\overline Y_T - \overline Y_C) - \widehat\theta(\overline X_T - \overline X_C).
 $$
 
-The slope θ is estimated from within-arm variation. This is equivalent to the treatment coefficient of a common-slope ANCOVA regression with a pre-treatment covariate. Both estimators use homoskedastic standard errors and two-sided normal-approximation 95% confidence intervals. [Original CUPED paper](https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf)
+We estimate the slope θ from within-arm variation. The adjusted difference equals the treatment coefficient of a common-slope ANCOVA regression with a pre-treatment covariate. Both estimators use homoskedastic standard errors and two-sided normal-approximation 95% confidence intervals. [Original CUPED paper](https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf)
 
 ### First experiment configuration
 
@@ -49,7 +49,7 @@ The estimated treatment effects are close to the known truth. CUPED reduces empi
 
 ## Sensitivity to correlation and sample size
 
-The power grid varies correlation (0, 0.3, 0.5, 0.7, 0.9) and users per arm (1,000, 2,500, 5,000, 10,000). We simulate 3,000 paired trials for each configuration, with an independent deterministic seed from the first comparison.
+The power grid varies correlation (0, 0.3, 0.5, 0.7, 0.9) and users per arm (1,000, 2,500, 5,000, 10,000). We simulate 3,000 paired trials for each configuration, using a separate reproducible random stream for each configuration. The first comparison uses a different seed.
 
 Results at 5,000 users per arm are shown below. The full grid appears in [results/power_grid.csv](results/power_grid.csv).
 
@@ -75,7 +75,7 @@ Under the simulation model, the population residual variance with an optimal CUP
 | 0.7 | 9,812 | 5,004 | 49% | 81.0% | 79.6% |
 | 0.9 | 9,812 | 1,865 | 81% | 80.5% | 79.8% |
 
-At ρ = 0.7 the design needs roughly 10,008 total users with CUPED compared with 19,624 using standard A/B. The planning values assume the population correlation and variance are known. The validation column uses estimated slopes and standard errors in simulation. Its Monte Carlo standard error is about 0.7 percentage points near 80%.
+At ρ = 0.7 the design needs roughly 10,008 total users with CUPED compared with 19,624 using standard A/B. The planning values assume the population correlation and variance are known. The last two columns show simulated power at each method’s own planned sample size. Both methods estimate standard errors, and CUPED also estimates the slope. With 3,000 trials, the Monte Carlo standard error near 80% power is about 0.7 percentage points.
 
 In an actual experiment, the expected benefit depends on the predictive strength and pre-treatment availability of the covariate, the outcome distribution, and the randomization design. The results here isolate correlation under independent users, a constant additive effect, and equal allocation.
 
@@ -89,6 +89,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python simulate.py
 python power_grid.py
+python -m unittest
 ```
 
 The project uses synthetic data and fixed seeds. The scripts regenerate:

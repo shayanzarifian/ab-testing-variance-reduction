@@ -84,8 +84,8 @@ def plot(grid, sizes):
     for correlation, _, cuped_n, saving, _, _ in sizes:
         if correlation > 0:
             size_ax.annotate(f"{saving:.0%} fewer", (correlation, cuped_n),
-                             xytext=(0, -13), textcoords="offset points",
-                             ha="center", fontsize=8, color=COLORS[1])
+                             xytext=(-3, -13), textcoords="offset points",
+                             ha="right", fontsize=8, color=COLORS[1])
     size_ax.set_ylim(0, max(row[1] for row in sizes) * 1.13)
     size_ax.set_xticks(correlations)
     size_ax.set_xlabel("Pre/post population correlation (ρ)")
