@@ -29,8 +29,7 @@ The normal engagement metric is a stylized continuous outcome. Real engagement c
 
 $$
 \widehat\tau_{CUPED} =
-(\overline Y_T - \overline Y_C)
-- \widehat\theta(\overline X_T - \overline X_C).
+(\overline Y_T - \overline Y_C) - \widehat\theta(\overline X_T - \overline X_C).
 $$
 
 The slope θ is estimated from within-arm variation. This is equivalent to the treatment coefficient of a common-slope ANCOVA regression with a pre-treatment covariate. Both estimators use homoskedastic standard errors and two-sided normal-approximation 95% confidence intervals. [Original CUPED paper](https://www.exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf)
